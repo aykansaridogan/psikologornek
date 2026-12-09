@@ -381,7 +381,7 @@ function Footer({ settings }) {
           <div><Eyebrow>İletişim</Eyebrow><a href={`mailto:${settings.email}`}>{settings.email}</a><a href={`tel:${settings.phone.replace(/\s/g, "")}`}>{settings.phone}</a><a href={`https://www.instagram.com/${instagramHandle}/`} target="_blank" rel="noreferrer">@{instagramHandle}</a></div>
         </div>
       </div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} Buse Coşkun. Tüm hakları saklıdır.</span><a href="#admin">Yönetici girişi ↗</a></div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} Buse Coşkun. Tüm hakları saklıdır.</span></div>
     </div></footer>
   );
 }
