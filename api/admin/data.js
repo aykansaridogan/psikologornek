@@ -21,7 +21,11 @@ function validSettings(value) {
     && typeof value.email === "string" && value.email.length <= 254 && emailPattern.test(value.email)
     && ["phone", "address", "hours", "instagram"].every(field => (
       typeof value[field] === "string" && value[field].length <= 300
-    ));
+    ))
+    && ["hero", "about"].every(slot => {
+      const image = value[`${slot}Image`];
+      return image === undefined || image === "/buse-coskun.jpeg" || image === `/api/site-image?slot=${slot}`;
+    });
 }
 
 export default async function handler(request, response) {

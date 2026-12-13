@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { articles } from "./articles.js";
 
 const initialData = {
   services: [
@@ -20,14 +21,16 @@ const initialData = {
     address: "İstanbul / Suadiye · Yüz yüze ve online",
     hours: "Pazar hariç, 11.00 — 21.00",
     instagram: "psk.busecoskun",
+    heroImage: "/buse-coskun.jpeg",
+    aboutImage: "/buse-coskun.jpeg",
   },
 };
 
-function Brand({ footer = false }) {
+function Brand({ footer = false, homeHref = "#home" }) {
   return footer ? (
-    <a className="footer-brand" href="#home">Buse <em>Coşkun</em></a>
+    <a className="footer-brand" href={homeHref}>Buse <em>Coşkun</em></a>
   ) : (
-    <a className="brand" href="#home" aria-label="Buse Coşkun, ana sayfa">
+    <a className="brand" href={homeHref} aria-label="Buse Coşkun, ana sayfa">
       <span className="brand-mark">b.</span><span className="brand-name">Buse Coşkun</span>
     </a>
   );
@@ -37,23 +40,33 @@ function Eyebrow({ children, className = "" }) {
   return <div className={`eyebrow ${className}`}>{children}</div>;
 }
 
+function ArrowIcon({ className = "" }) {
+  return <svg className={className} viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 12 12 4M5 4h7v7" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" /></svg>;
+}
+
+function SparkleIcon({ className = "" }) {
+  return <svg className={className} viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="m12 1.5 2.65 7.85L22.5 12l-7.85 2.65L12 22.5l-2.65-7.85L1.5 12l7.85-2.65L12 1.5Z" fill="currentColor" /></svg>;
+}
+
 function Reveal({ children, className = "", direction = "up", ...props }) {
   return <div className={`reveal reveal-${direction} ${className}`} {...props}>{children}</div>;
 }
 
-function Header() {
+function Header({ isSubpage = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const sectionHref = section => isSubpage ? `/#${section}` : `#${section}`;
   return (
     <header className="site-header">
       <div className="wrap nav">
-        <Brand />
+        <Brand homeHref={isSubpage ? "/" : "#home"} />
         <nav className={`nav-links${menuOpen ? " open" : ""}`} id="nav-links">
-          <a href="#about" onClick={() => setMenuOpen(false)}>Hakkımda</a>
-          <a href="#focus" onClick={() => setMenuOpen(false)}>Uzmanlık alanlarım</a>
-          <a href="#contact" onClick={() => setMenuOpen(false)}>İletişim</a>
+          <a href={sectionHref("about")} onClick={() => setMenuOpen(false)}>Hakkımda</a>
+          <a href={sectionHref("focus")} onClick={() => setMenuOpen(false)}>Uzmanlık alanlarım</a>
+          <a href="/yazilar/" onClick={() => setMenuOpen(false)}>Yazılar</a>
+          <a href={sectionHref("contact")} onClick={() => setMenuOpen(false)}>İletişim</a>
         </nav>
         <div className="nav-right">
-          <a className="pill dark" href="#contact">İlk adımı at <span className="arrow">↗</span></a>
+          <a className="pill dark" href={sectionHref("contact")}>İlk adımı at <ArrowIcon className="arrow" /></a>
           <button className="menu-toggle" aria-label="Menüyü aç" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "×" : "☰"}</button>
         </div>
       </div>
@@ -62,21 +75,153 @@ function Header() {
 }
 
 function Marquee() {
-  const line = <span key="line">Kendine alan aç <i>✳</i> Kendini duymaya başla <i>✳</i> Değişim içeriden başlar <i>✳</i></span>;
+  const line = <span key="line">Kendine alan aç <i><SparkleIcon /></i> Kendini duymaya başla <i><SparkleIcon /></i> Değişim içeriden başlar <i><SparkleIcon /></i></span>;
   return <div className="marquee" aria-label="Kendine alan aç"><div className="marquee-track">{[0, 1, 2, 3].map(i => <span key={i}>{line.props.children}</span>)}</div></div>;
 }
 
-function Hero() {
+function ArticleCard({ article }) {
+  return (
+    <article className="article-card">
+      <Eyebrow>{article.category}</Eyebrow>
+      <h3><a href={`/yazilar/${article.slug}/`}>{article.title}</a></h3>
+      <p>{article.excerpt}</p>
+      <a className="article-card-link" href={`/yazilar/${article.slug}/`}>Yazıyı oku <ArrowIcon className="inline-arrow-icon" /></a>
+    </article>
+  );
+}
+
+function ArticlesSection() {
+  return (
+    <section className="article-section" id="articles">
+      <div className="wrap">
+        <header className="article-section-heading">
+          <Eyebrow>Psikoloji üzerine</Eyebrow>
+          <h2>Merak ettiklerinize<br /><em>birlikte bakalım.</em></h2>
+          <p>Psikolojik danışmanlık, duygular ve ilişkiler hakkında bilgilendirici yazılar.</p>
+        </header>
+        <div className="article-card-grid">{articles.slice(0, 6).map(article => <ArticleCard key={article.slug} article={article} />)}</div>
+        <a className="pill dark article-archive-link" href="/yazilar/">Tüm yazıları gör <ArrowIcon className="arrow" /></a>
+      </div>
+    </section>
+  );
+}
+
+function ArticleArchive() {
+  return (
+    <main className="article-archive wrap">
+      <nav className="article-breadcrumb" aria-label="İçerik yolu"><a href="/">Ana sayfa</a><span aria-hidden="true">/</span><span>Psikoloji yazıları</span></nav>
+      <header className="article-archive-heading">
+        <Eyebrow>Kadıköy · İstanbul · Online</Eyebrow>
+        <h1>Psikoloji üzerine <em>yazılar.</em></h1>
+        <p>Duygular, ilişkiler ve danışmanlık süreci hakkında bilgilendirici içerikler.</p>
+      </header>
+      <div className="article-card-grid">{articles.map(article => <ArticleCard key={article.slug} article={article} />)}</div>
+    </main>
+  );
+}
+
+function ArticleDetail({ article }) {
+  const relatedArticles = articles.filter(item => item.slug !== article.slug && item.category === article.category).slice(0, 3);
+  return (
+    <main className="article-detail wrap">
+      <nav className="article-breadcrumb" aria-label="İçerik yolu"><a href="/">Ana sayfa</a><span aria-hidden="true">/</span><a href="/yazilar/">Psikoloji yazıları</a><span aria-hidden="true">/</span><span>{article.title}</span></nav>
+      <article>
+        <header className="article-detail-heading">
+          <Eyebrow>{article.category}</Eyebrow>
+          <h1>{article.title}</h1>
+          <p className="article-lead">{article.excerpt}</p>
+          <p className="article-byline">Uzman Klinik Psikolog Buse Coşkun <span aria-hidden="true">·</span> Bilgilendirme yazısı</p>
+        </header>
+        <div className="article-body">
+          <p className="article-intro">{article.intro}</p>
+          {article.sections.map(section => (
+            <section key={section.heading}>
+              <h2>{section.heading}</h2>
+              {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+            </section>
+          ))}
+          <aside className="article-disclaimer">Bu içerik genel bilgilendirme amacı taşır; tanı, tedavi veya kişiye özel profesyonel değerlendirme yerine geçmez.</aside>
+          <section className="article-contact-cta">
+            <Eyebrow>İletişim · Kadıköy / Suadiye</Eyebrow>
+            <h2>Merak ettiklerinizi<br /><em>konuşabiliriz.</em></h2>
+            <p>Yüz yüze görüşme veya İstanbul genelinde online danışmanlık seçenekleri hakkında bilgi alın.</p>
+            <a className="pill dark" href="/#contact">İletişime geç <ArrowIcon className="arrow" /></a>
+          </section>
+        </div>
+      </article>
+      {relatedArticles.length > 0 && <aside className="related-articles"><h2>İlgili yazılar</h2><div className="article-card-grid">{relatedArticles.map(item => <ArticleCard key={item.slug} article={item} />)}</div></aside>}
+    </main>
+  );
+}
+
+function ArticleMetadata({ article, archive, missing }) {
+  useEffect(() => {
+    const title = article ? article.seoTitle : archive
+      ? "Psikoloji Yazıları | Kadıköy ve İstanbul | Buse Coşkun"
+      : missing ? "Sayfa Bulunamadı | Buse Coşkun" : "Uzman Klinik Psikolog Buse Coşkun | Suadiye, İstanbul";
+    const description = article?.description || (archive
+      ? "Duygular, ilişkiler ve psikolojik danışmanlık süreci üzerine Uzman Klinik Psikolog Buse Coşkun’un bilgilendirici yazıları."
+      : "İstanbul Suadiye’de Uzman Klinik Psikolog Buse Coşkun’dan ergen ve yetişkinlere yüz yüze ve online psikolojik danışmanlık.");
+    const path = article ? `/yazilar/${article.slug}/` : archive ? "/yazilar/" : missing ? window.location.pathname : "/";
+    const canonicalUrl = new URL(path, window.location.origin).href;
+    document.title = title;
+
+    const setMeta = (selector, attribute, value, content) => {
+      let element = document.head.querySelector(selector);
+      if (!element) {
+        element = document.createElement("meta");
+        element.setAttribute(attribute, value);
+        document.head.appendChild(element);
+      }
+      element.content = content;
+    };
+    setMeta('meta[name="description"]', "name", "description", description);
+    setMeta('meta[property="og:title"]', "property", "og:title", title);
+    setMeta('meta[property="og:description"]', "property", "og:description", description);
+    setMeta('meta[property="og:type"]', "property", "og:type", article ? "article" : "website");
+    setMeta('meta[name="twitter:title"]', "name", "twitter:title", title);
+    setMeta('meta[name="twitter:description"]', "name", "twitter:description", description);
+
+    let canonical = document.head.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+    canonical.href = canonicalUrl;
+
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.dataset.articleSchema = "true";
+    if (article) {
+      script.textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: article.title,
+        description: article.description,
+        author: { "@type": "Person", name: "Buse Coşkun" },
+        publisher: { "@type": "Person", name: "Buse Coşkun" },
+        mainEntityOfPage: canonicalUrl,
+        inLanguage: "tr-TR",
+      }).replace(/</g, "\\u003c");
+      document.head.appendChild(script);
+    }
+    return () => script.remove();
+  }, [article, archive, missing]);
+  return null;
+}
+
+function Hero({ imageUrl }) {
   return (
     <section className="wrap hero" id="home">
       <div className="hero-copy">
         <Eyebrow className="hero-kicker">Uzman Klinik Psikolog &nbsp;·&nbsp; İstanbul</Eyebrow>
         <h1><Reveal direction="down">Kendinle</Reveal><Reveal>temas kur</Reveal></h1>
         <Reveal direction="down"><p>Uzman Klinik Psikolog Buse Coşkun olarak İstanbul Suadiye’de yüz yüze ve online; ergen ve yetişkinlerle psikolojik danışmanlık görüşmeleri yürütüyorum. Çalışmalarımda BDT, EMDR ve sanat temelli yaklaşımlara yer veriyorum.</p></Reveal>
-        <Reveal className="hero-actions"><a className="pill dark" href="#contact">Bir adım at <span className="arrow">↗</span></a><a className="text-link" href="#about">Buse kimdir?</a></Reveal>
+        <Reveal className="hero-actions"><a className="pill dark" href="#contact">Bir adım at <ArrowIcon className="arrow" /></a><a className="text-link" href="#about">Buse kimdir?</a></Reveal>
         <Reveal direction="down" className="hero-note">İnsana ve yaşantıya dair.</Reveal>
       </div>
-      <div className="hero-image reveal" role="img" aria-label="Uzman Klinik Psikolog Buse Coşkun portresi">
+      <div className="hero-image reveal" role="img" aria-label="Uzman Klinik Psikolog Buse Coşkun portresi" style={{ backgroundImage: `url("${imageUrl}")` }}>
         <div className="image-caption">Buse Coşkun &nbsp; / &nbsp; Uzman Klinik Psikolog</div>
       </div>
     </section>
@@ -132,7 +277,7 @@ function FocusAreas() {
         </div>
         <div className="focus-list">{areas.map(area => (
           <article className={`focus-card focus-card-${area.tone} reveal reveal-up`} key={area.title}>
-            <span className="focus-card-icon" aria-hidden="true">{area.icon}</span>
+            <span className="focus-card-icon" aria-hidden="true">{area.icon === "✳" ? <SparkleIcon /> : area.icon}</span>
             <h3>{area.title}</h3>
             <ul>{area.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
             <p>{area.description}</p>
@@ -143,7 +288,7 @@ function FocusAreas() {
   );
 }
 
-function About() {
+function About({ imageUrl }) {
   const areas = [
     "Travmatik yaşantılar ve travma sonrası stres",
     "Anksiyete ve kaygı bozuklukları",
@@ -170,7 +315,7 @@ function About() {
     <section className="about-section" id="about">
       <div className="wrap about-wrap">
         <header className="about-heading about-heading-centered">
-          <Reveal direction="down"><Eyebrow>✳ &nbsp; Hakkımda &amp; mesleki yaklaşım</Eyebrow></Reveal>
+          <Reveal direction="down"><Eyebrow><SparkleIcon className="eyebrow-sparkle" /> &nbsp; Hakkımda &amp; mesleki yaklaşım</Eyebrow></Reveal>
           <Reveal><h2>İçsel yolculuğunuzda <em>güvenli</em> bir alan.</h2></Reveal>
           <Reveal><p>Uzman Klinik Psikolog Buse Coşkun olarak, ergen ve yetişkinlerin ihtiyaçlarını bilimsel ve etik ilkeler doğrultusunda ele alıyorum.</p></Reveal>
         </header>
@@ -178,7 +323,7 @@ function About() {
           <aside className="about-sidebar">
             <Reveal className="about-summary-card">
               <div className="about-summary-top">
-                <div className="about-avatar" role="img" aria-label="Psikolog portre fotoğrafı" />
+                <div className="about-avatar" role="img" aria-label="Psikolog portre fotoğrafı" style={{ backgroundImage: `url("${imageUrl}")` }} />
                 <div className="about-summary-name">
                   <span>Uzman Klinik Psikolog</span>
                   <h3>Buse Coşkun</h3>
@@ -214,7 +359,7 @@ function About() {
             </div>
           </Reveal>
         </div>
-        <Reveal className="about-cta"><a className="text-link" href="#contact">Birlikte çalışalım <span aria-hidden="true">↗</span></a></Reveal>
+        <Reveal className="about-cta"><a className="text-link" href="#contact">Birlikte çalışalım <ArrowIcon className="inline-arrow-icon" /></a></Reveal>
       </div>
     </section>
   );
@@ -321,15 +466,14 @@ function FrequentlyAskedQuestions() {
             </details>
           ))}
         </div>
-        <Reveal className="faq-contact-note">Başka bir sorunuz mu var? <a href="#contact">Bana ulaşın <span aria-hidden="true">↗</span></a></Reveal>
+        <Reveal className="faq-contact-note">Başka bir sorunuz mu var? <a href="#contact">Bana ulaşın <ArrowIcon className="inline-arrow-icon" /></a></Reveal>
       </div>
     </section>
   );
 }
 
 function Booking({ settings, onSubmit, isSubmitting }) {
-  const phoneDigits = settings.phone.replace(/\D/g, "");
-  const whatsappPhone = phoneDigits.startsWith("0") ? `90${phoneDigits.slice(1)}` : phoneDigits;
+  const whatsappPhone = getWhatsAppPhone(settings.phone);
   const instagramHandle = settings.instagram.replace(/^@/, "");
 
   return (
@@ -346,10 +490,10 @@ function Booking({ settings, onSubmit, isSubmitting }) {
             <div><span>Konum</span><strong>{settings.address}</strong></div>
           </Reveal>
           <Reveal className="contact-links">
-            <a className="contact-link" href={`tel:${settings.phone.replace(/\s/g, "")}`}><span className="contact-link-icon" aria-hidden="true">↗</span><span><small>Telefon</small><strong>{settings.phone}</strong></span></a>
-            <a className="contact-link" href={`https://wa.me/${whatsappPhone}`} target="_blank" rel="noreferrer"><span className="contact-link-icon" aria-hidden="true">↗</span><span><small>WhatsApp</small><strong>Mesaj gönder</strong></span></a>
-            <a className="contact-link" href={`mailto:${settings.email}`}><span className="contact-link-icon" aria-hidden="true">↗</span><span><small>E-posta</small><strong>{settings.email}</strong></span></a>
-            <a className="contact-link" href={`https://www.instagram.com/${instagramHandle}/`} target="_blank" rel="noreferrer"><span className="contact-link-icon" aria-hidden="true">↗</span><span><small>Instagram</small><strong>@{instagramHandle}</strong></span></a>
+            <a className="contact-link" href={`tel:${settings.phone.replace(/\s/g, "")}`}><span className="contact-link-icon"><ArrowIcon /></span><span><small>Telefon</small><strong>{settings.phone}</strong></span></a>
+            <a className="contact-link" href={`https://wa.me/${whatsappPhone}`} target="_blank" rel="noreferrer"><span className="contact-link-icon"><ArrowIcon /></span><span><small>WhatsApp</small><strong>Mesaj gönder</strong></span></a>
+            <a className="contact-link" href={`mailto:${settings.email}`}><span className="contact-link-icon"><ArrowIcon /></span><span><small>E-posta</small><strong>{settings.email}</strong></span></a>
+            <a className="contact-link" href={`https://www.instagram.com/${instagramHandle}/`} target="_blank" rel="noreferrer"><span className="contact-link-icon"><ArrowIcon /></span><span><small>Instagram</small><strong>@{instagramHandle}</strong></span></a>
           </Reveal>
         </div>
         <form id="booking-form" className="booking-form contact-form reveal" onSubmit={onSubmit}>
@@ -361,7 +505,7 @@ function Booking({ settings, onSubmit, isSubmitting }) {
             <div className="field full"><label htmlFor="message">Paylaşmak istedikleriniz <span style={{ letterSpacing: 0, textTransform: "none" }}>(isteğe bağlı)</span></label><textarea id="message" name="message" maxLength={2000} placeholder="Kısaca not bırakabilirsiniz..." /></div>
           </div>
           <div className="form-trap" aria-hidden="true"><label htmlFor="website">Web sitesi</label><input id="website" name="website" tabIndex="-1" autoComplete="off" /></div>
-          <button className="pill dark" type="submit" disabled={isSubmitting}>{isSubmitting ? "Gönderiliyor..." : "Görüşme talep et"} {!isSubmitting && <span className="arrow">↗</span>}</button>
+          <button className="pill dark" type="submit" disabled={isSubmitting}>{isSubmitting ? "Gönderiliyor..." : "Görüşme talep et"} {!isSubmitting && <ArrowIcon className="arrow" />}</button>
           <p className="form-note">Bilgileriniz güvenli bağlantı üzerinden kaydedilir ve yalnızca size geri dönüş yapmak için kullanılır.</p>
         </form>
       </div>
@@ -369,15 +513,16 @@ function Booking({ settings, onSubmit, isSubmitting }) {
   );
 }
 
-function Footer({ settings }) {
+function Footer({ settings, isSubpage = false }) {
   const instagramHandle = settings.instagram.replace(/^@/, "");
+  const sectionHref = section => isSubpage ? `/#${section}` : `#${section}`;
 
   return (
     <footer className="footer"><div className="wrap">
       <div className="footer-main">
-        <Brand footer />
+        <Brand footer homeHref={isSubpage ? "/" : "#home"} />
         <div className="footer-nav">
-          <div><Eyebrow>Keşfet</Eyebrow><a href="#about">Hakkımda</a><a href="#services">Çalışma alanlarım</a><a href="#focus">Uzmanlık alanlarım</a><a href="#process">Danışmanlık süreci</a><a href="#faq">Sık sorulan sorular</a></div>
+          <div><Eyebrow>Keşfet</Eyebrow><a href={sectionHref("about")}>Hakkımda</a><a href={sectionHref("focus")}>Uzmanlık alanlarım</a><a href="/yazilar/">Psikoloji yazıları</a><a href={sectionHref("process")}>Danışmanlık süreci</a><a href={sectionHref("faq")}>Sık sorulan sorular</a></div>
           <div><Eyebrow>İletişim</Eyebrow><a href={`mailto:${settings.email}`}>{settings.email}</a><a href={`tel:${settings.phone.replace(/\s/g, "")}`}>{settings.phone}</a><a href={`https://www.instagram.com/${instagramHandle}/`} target="_blank" rel="noreferrer">@{instagramHandle}</a></div>
         </div>
       </div>
@@ -386,8 +531,39 @@ function Footer({ settings }) {
   );
 }
 
-function Site({ data, notify }) {
+function getWhatsAppPhone(phone) {
+  const phoneDigits = phone.replace(/\D/g, "");
+  return phoneDigits.startsWith("0") ? `90${phoneDigits.slice(1)}` : phoneDigits;
+}
+
+function WhatsAppButton({ phone }) {
+  return (
+    <a className="whatsapp-float" href={`https://wa.me/${getWhatsAppPhone(phone)}`} target="_blank" rel="noreferrer" aria-label="WhatsApp üzerinden iletişime geç">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="M20.52 3.48A11.85 11.85 0 0 0 12.08 0C5.5 0 .14 5.35.14 11.93c0 2.1.55 4.15 1.6 5.96L.05 24l6.27-1.64a11.9 11.9 0 0 0 5.75 1.47h.01c6.58 0 11.94-5.35 11.94-11.93 0-3.19-1.24-6.19-3.5-8.42ZM12.08 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.72.97.99-3.63-.23-.37a9.86 9.86 0 0 1-1.52-5.25c0-5.46 4.44-9.9 9.9-9.9a9.82 9.82 0 0 1 7 2.9 9.83 9.83 0 0 1 2.9 7c0 5.46-4.45 9.87-9.91 9.87Zm5.43-7.4c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.37-1.47-.88-.78-1.47-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z" />
+      </svg>
+      <span>WhatsApp'tan yazın</span>
+    </a>
+  );
+}
+
+function ArticleNotFound() {
+  return (
+    <main className="article-not-found wrap">
+      <Eyebrow>404 · Sayfa bulunamadı</Eyebrow>
+      <h1>Aradığınız yazı<br /><em>burada değil.</em></h1>
+      <a className="pill dark" href="/yazilar/">Tüm yazılara dön <ArrowIcon className="arrow" /></a>
+    </main>
+  );
+}
+
+function Site({ data, notify, pathname }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const articleMatch = pathname.match(/^\/yazilar\/([^/]+)\/?$/);
+  const article = articleMatch ? articles.find(item => item.slug === articleMatch[1]) : null;
+  const isArticleIndex = pathname.replace(/\/+$/, "") === "/yazilar";
+  const isNotFound = Boolean(articleMatch && !article);
+  const isSubpage = Boolean(article || isArticleIndex || isNotFound);
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
@@ -468,14 +644,22 @@ function Site({ data, notify }) {
 
   return (
     <>
-      <Header />
-      <main>
-        <Hero /><Marquee />
-        <FocusAreas />
-        <section className="quote-band"><div className="wrap quote-inner reveal"><div className="quote-mark">“</div><blockquote>Her şey, kendine<br />kulak vermekle başlar.</blockquote><cite>Kendinle kurduğun ilişki, her şeyin başlangıcı.</cite></div></section>
-        <About /><CounselingProcess /><FrequentlyAskedQuestions /><Booking settings={data.settings} onSubmit={submitAppointment} isSubmitting={isSubmitting} />
-      </main>
-      <Footer settings={data.settings} />
+      <ArticleMetadata article={article} archive={isArticleIndex} missing={isNotFound} />
+      <Header isSubpage={isSubpage} />
+      {article
+        ? <ArticleDetail article={article} />
+        : isArticleIndex
+          ? <ArticleArchive />
+          : isNotFound
+            ? <ArticleNotFound />
+            : <main>
+              <Hero imageUrl={data.settings.heroImage || "/buse-coskun.jpeg"} /><Marquee />
+              <FocusAreas />
+              <section className="quote-band"><div className="wrap quote-inner reveal"><div className="quote-mark">“</div><blockquote>Her şey, kendine<br />kulak vermekle başlar.</blockquote><cite>Kendinle kurduğun ilişki, her şeyin başlangıcı.</cite></div></section>
+              <About imageUrl={data.settings.aboutImage || "/buse-coskun.jpeg"} /><ArticlesSection /><CounselingProcess /><FrequentlyAskedQuestions /><Booking settings={data.settings} onSubmit={submitAppointment} isSubmitting={isSubmitting} />
+            </main>}
+      <Footer settings={data.settings} isSubpage={isSubpage} />
+      <WhatsAppButton phone={data.settings.phone} />
     </>
   );
 }
@@ -501,7 +685,7 @@ function AdminLogin({ onLogin, notify }) {
         <Brand /><h2>Tekrar merhaba.</h2><p>Devam etmek için yönetici hesabınıza giriş yapın.</p>
         <div className="field"><label htmlFor="admin-user">Kullanıcı adı</label><input id="admin-user" name="username" autoComplete="username" required placeholder="Kullanıcı adınız" /></div>
         <div className="field"><label htmlFor="admin-pass">Şifre</label><input id="admin-pass" name="password" type="password" autoComplete="current-password" required placeholder="••••••••" /></div>
-        <button type="submit" className="pill dark">Giriş yap <span className="arrow">↗</span></button>
+        <button type="submit" className="pill dark">Giriş yap <ArrowIcon className="arrow" /></button>
       </form></section>
     </main>
   );
@@ -555,10 +739,77 @@ function ContentEditor({ type, item, onSave, onClose }) {
   );
 }
 
+async function imageFileToBase64(file) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    throw new Error("Lütfen JPG, PNG veya WebP biçiminde bir fotoğraf seçin.");
+  }
+  if (file.size > 16_000_000) {
+    throw new Error("Fotoğraf dosyası 16 MB'dan küçük olmalıdır.");
+  }
+
+  const bitmap = await createImageBitmap(file);
+  try {
+    const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Fotoğraf işlenemedi.");
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+    const image = await new Promise((resolve, reject) => {
+      canvas.toBlob(result => result ? resolve(result) : reject(new Error("Fotoğraf sıkıştırılamadı.")), "image/jpeg", 0.82);
+    });
+    if (image.size > 2_500_000) {
+      throw new Error("Fotoğraf çok büyük. Daha küçük bir fotoğraf seçip tekrar deneyin.");
+    }
+
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("Fotoğraf okunamadı."));
+      reader.readAsDataURL(image);
+    });
+    return String(dataUrl).split(",")[1];
+  } finally {
+    bitmap.close();
+  }
+}
+
+function PhotoSettings({ settings, uploadingImage, onUpload }) {
+  const photos = [
+    { slot: "hero", title: "Ana sayfa fotoğrafı", description: "Ana sayfanın üst bölümünde görüntülenir." },
+    { slot: "about", title: "Hakkımda profil fotoğrafı", description: "Hakkımda bölümündeki profil kartında görüntülenir." },
+  ];
+
+  return (
+    <section className="admin-content photo-settings">
+      <div className="content-head"><h2>Site fotoğrafları</h2></div>
+      <p className="photo-settings-note">JPG, PNG veya WebP yükleyebilirsiniz. Fotoğraflar yükleme sırasında küçültülüp JPG biçimine dönüştürülür.</p>
+      <div className="photo-settings-grid">
+        {photos.map(photo => (
+          <article className="photo-setting-card" key={photo.slot}>
+            <div className="photo-setting-preview"><img src={settings[`${photo.slot}Image`] || "/buse-coskun.jpeg"} alt="" /></div>
+            <div className="photo-setting-details">
+              <h3>{photo.title}</h3>
+              <p>{photo.description}</p>
+              <label className="admin-btn ghost photo-upload-button">
+                {uploadingImage === photo.slot ? "Yükleniyor..." : "Fotoğraf seç"}
+                <input type="file" accept="image/jpeg,image/png,image/webp" disabled={Boolean(uploadingImage)} onChange={event => onUpload(photo.slot, event)} />
+              </label>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Dashboard({ data, setData, onLogout, notify }) {
   const [tab, setTab] = useState("overview");
   const [editor, setEditor] = useState(null);
-  const tabs = [["overview", "⌂", "Genel Bakış"], ["appointments", "▤", "Randevu Talepleri"], ["services", "✳", "Çalışma Alanları"], ["posts", "▧", "Journal Yazıları"], ["settings", "⚙", "Site Ayarları"]];
+  const [uploadingImage, setUploadingImage] = useState("");
+  const tabs = [["overview", "⌂", "Genel Bakış"], ["appointments", "▤", "Randevu Talepleri"], ["services", "✳", "Çalışma Alanları"], ["posts", "▧", "Journal Yazıları"], ["photos", "▧", "Fotoğraflar"], ["settings", "⚙", "Site Ayarları"]];
   const pending = data.appointments.filter(item => item.status === "Beklemede").length;
   async function saveData(key, updater, message) {
     try {
@@ -586,12 +837,38 @@ function Dashboard({ data, setData, onLogout, notify }) {
   async function saveSettings(event) {
     event.preventDefault();
     const settings = Object.fromEntries(new FormData(event.currentTarget));
-    await saveData("settings", settings, "Site bilgileri kaydedildi.");
+    await saveData("settings", current => ({ ...current, ...settings }), "Site bilgileri kaydedildi.");
+  }
+  async function uploadImage(slot, event) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+
+    setUploadingImage(slot);
+    try {
+      const image = await imageFileToBase64(file);
+      const response = await fetch("/api/admin/upload-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slot, image }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Fotoğraf yüklenemedi.");
+
+      await setData("settings", current => ({ ...current, [`${slot}Image`]: result.url }));
+      notify("Fotoğraf güncellendi.");
+    } catch (error) {
+      console.error("Site fotoğrafı yüklenemedi:", error);
+      notify(error instanceof Error ? error.message : "Fotoğraf yüklenemedi.");
+    } finally {
+      setUploadingImage("");
+    }
   }
   let content;
   if (tab === "overview") content = <>
     <div className="stat-grid"><div className="stat-card"><span>Toplam randevu</span><strong>{data.appointments.length}</strong></div><div className="stat-card"><span>Yeni talepler</span><strong>{pending}</strong></div><div className="stat-card"><span>Yayındaki içerik</span><strong>{data.services.length + data.posts.length}</strong></div></div>
-    <section className="admin-content"><div className="content-head"><h2>Son randevu talepleri</h2><button className="admin-btn ghost" onClick={() => setTab("appointments")}>Tümünü gör ↗</button></div><AppointmentsTable appointments={data.appointments.slice(0, 5)} onStatus={updateStatus} onDelete={itemId => remove("appointments", itemId)} /></section>
+    <section className="admin-content"><div className="content-head"><h2>Son randevu talepleri</h2><button className="admin-btn ghost" onClick={() => setTab("appointments")}>Tümünü gör <ArrowIcon className="inline-arrow-icon" /></button></div><AppointmentsTable appointments={data.appointments.slice(0, 5)} onStatus={updateStatus} onDelete={itemId => remove("appointments", itemId)} /></section>
   </>;
   if (tab === "appointments") content = <section className="admin-content"><div className="content-head"><h2>Randevu talepleri <span style={{ color: "#88948a", font: "13px var(--sans)" }}>({data.appointments.length})</span></h2></div><AppointmentsTable appointments={data.appointments} onStatus={updateStatus} onDelete={itemId => remove("appointments", itemId)} /></section>;
   if (tab === "services") content = <section className="admin-content"><div className="content-head"><h2>Çalışma alanları</h2><button className="admin-btn" onClick={() => setEditor({ type: "service", item: null })}>+ Yeni alan</button></div><ContentTable items={data.services} type="service" onEdit={item => setEditor({ type: "service", item })} onDelete={itemId => remove("services", itemId)} /></section>;
@@ -604,6 +881,7 @@ function Dashboard({ data, setData, onLogout, notify }) {
     <div className="field full"><label htmlFor="set-social">Instagram kullanıcı adı</label><input id="set-social" name="instagram" defaultValue={data.settings.instagram} /></div>
     <div className="admin-actions"><button className="admin-btn">Değişiklikleri kaydet</button></div>
   </form></section>;
+  if (tab === "photos") content = <PhotoSettings settings={data.settings} uploadingImage={uploadingImage} onUpload={uploadImage} />;
 
   function updateStatus(itemId, status) {
     return saveData("appointments", items => items.map(item => item.id === itemId ? { ...item, status } : item), "Randevu durumu kaydedildi.");
@@ -611,7 +889,7 @@ function Dashboard({ data, setData, onLogout, notify }) {
 
   return (
     <main className="admin-view admin-shell">
-      <aside className="admin-sidebar"><Brand /><nav className="admin-nav">{tabs.map(([key, icon, title]) => <button key={key} className={tab === key ? "active" : ""} onClick={() => setTab(key)}><span>{icon}</span>{title}{key === "appointments" && pending > 0 && <small>{pending}</small>}</button>)}</nav><div className="admin-sidebar-bottom"><span>Yönetici</span><button id="logout" onClick={onLogout}>Çıkış ↗</button></div></aside>
+      <aside className="admin-sidebar"><Brand /><nav className="admin-nav">{tabs.map(([key, icon, title]) => <button key={key} className={tab === key ? "active" : ""} onClick={() => setTab(key)}><span>{icon}</span>{title}{key === "appointments" && pending > 0 && <small>{pending}</small>}</button>)}</nav><div className="admin-sidebar-bottom"><span>Yönetici</span><button id="logout" onClick={onLogout}>Çıkış <ArrowIcon className="inline-arrow-icon" /></button></div></aside>
       <section className="admin-main"><header className="admin-top"><div><h1>{tabs.find(item => item[0] === tab)[2]}</h1><p>Merhaba Buse, bugün güzel bir gün.</p></div><div className="admin-top-right">{new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div></header>{content}</section>
       {editor && <ContentEditor type={editor.type} item={editor.item} onSave={saveContent} onClose={() => setEditor(null)} />}
     </main>
@@ -620,6 +898,7 @@ function Dashboard({ data, setData, onLogout, notify }) {
 
 export default function App() {
   const [data, setDataState] = useState(() => structuredClone(initialData));
+  const [pathname, setPathname] = useState(() => window.location.pathname);
   const [isAdmin, setIsAdmin] = useState(() => window.location.hash === "#admin" || window.location.pathname.replace(/\/+$/, "").endsWith("/admin"));
   const [loggedIn, setLoggedIn] = useState(false);
   const [authChecking, setAuthChecking] = useState(true);
@@ -628,7 +907,10 @@ export default function App() {
   const [toast, setToast] = useState("");
 
   useEffect(() => {
-    const route = () => setIsAdmin(window.location.hash === "#admin" || window.location.pathname.replace(/\/+$/, "").endsWith("/admin"));
+    const route = () => {
+      setIsAdmin(window.location.hash === "#admin" || window.location.pathname.replace(/\/+$/, "").endsWith("/admin"));
+      setPathname(window.location.pathname);
+    };
     route();
     window.addEventListener("hashchange", route);
     window.addEventListener("popstate", route);
@@ -702,7 +984,7 @@ export default function App() {
   }, [isAdmin]);
 
   useEffect(() => {
-    document.title = isAdmin ? "Yönetim Paneli — Buse Coşkun" : "Uzman Klinik Psikolog Buse Coşkun";
+    if (isAdmin) document.title = "Yönetim Paneli — Buse Coşkun";
   }, [isAdmin]);
 
   useEffect(() => {
@@ -784,7 +1066,7 @@ export default function App() {
               ? <main className="admin-view admin-login"><div className="login-box">{dataError}</div></main>
               : <Dashboard data={data} setData={setData} onLogout={logout} notify={setToast} />
           : <AdminLogin onLogin={login} notify={setToast} />
-      : <Site data={data} notify={setToast} />}
+      : <Site data={data} notify={setToast} pathname={pathname} />}
     {toast && <div className={isAdmin ? "admin-toast" : "toast show"} role="status" aria-live="polite">{toast}</div>}
   </>;
 }

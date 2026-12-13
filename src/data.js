@@ -18,5 +18,7 @@ export const initialData = {
     address: "İstanbul / Suadiye · Yüz yüze ve online",
     hours: "Pazar hariç, 11.00 — 21.00",
     instagram: "psk.busecoskun",
+    heroImage: "/buse-coskun.jpeg",
+    aboutImage: "/buse-coskun.jpeg",
   },
 };
