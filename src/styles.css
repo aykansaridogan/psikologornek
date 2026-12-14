@@ -283,6 +283,18 @@
     body.site-page .education-card div{display:grid;gap:4px}
     body.site-page .education-card strong{font-size:10px;font-weight:600;line-height:1.4}
     body.site-page .education-card small{color:#7a7166;font-size:8px;line-height:1.5}
+    body.site-page .about-training{margin:0 18px;padding:12px 0;border-top:1px solid #80613d1c;border-bottom:1px solid #80613d1c}
+    body.site-page .about-training summary{display:grid;grid-template-columns:1fr auto 16px;align-items:center;gap:9px;cursor:pointer;list-style:none}
+    body.site-page .about-training summary::-webkit-details-marker{display:none}
+    body.site-page .about-training summary>span:first-child{font-size:9px;font-weight:600}
+    body.site-page .about-training summary>small{color:#7a7166;font-size:8px}
+    body.site-page .about-training-icon{font-size:15px;line-height:1;text-align:center;transition:transform .2s}
+    body.site-page .about-training[open] .about-training-icon{transform:rotate(45deg)}
+    body.site-page .about-training summary:focus-visible{outline:2px solid #80613d;outline-offset:3px}
+    body.site-page .about-training ul{display:grid;gap:7px;margin:12px 0 0;padding:0;list-style:none}
+    body.site-page .about-training li{display:grid;gap:3px;padding:9px 10px;border:1px solid #80613d1c;border-radius:9px;background:#faf7ef}
+    body.site-page .about-training li strong{font-size:9px;line-height:1.4}
+    body.site-page .about-training li small{color:#7a7166;font-size:8px;line-height:1.4}
     body.site-page .about-methods{display:grid;gap:9px;margin:0 18px 19px;padding-top:15px;border-top:1px solid #80613d1c}
     body.site-page .about-methods ul,body.site-page .about-topic-group ul,body.site-page .about-principle-group ul{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none}
     body.site-page .about-methods li,body.site-page .about-topic-group li,body.site-page .about-principle-group li{padding:7px 10px;border:1px solid #80613d26;border-radius:20px;background:#f8f3e7;color:#70583b;font-size:8px;line-height:1.4}
@@ -401,7 +413,7 @@
     body.site-page .about-avatar{background-image:url("/buse-coskun.jpeg")}
 
     body.site-page{--canvas:#fff0f3;--type:#352f32;--soft-type:#62595d;--lavender:#fff0f3;--violet:#352f32;--coral:#352f32;--butter:#fff0f3;--mint:#fff0f3;--sky:#fff0f3}
-    body.site-page :where(section,header,footer,.marquee,.service-card,.focus-card,.about-summary-card,.about-main-card,.about-summary-top,.education-card,.about-methods li,.about-topic-group li,.about-principle-group li,.contact-link,.contact-form,.hero-stamp,.site-header .nav-links){background-color:#fff0f3!important}
+    body.site-page :where(section,header,footer,.marquee,.service-card,.focus-card,.about-summary-card,.about-main-card,.about-summary-top,.education-card,.about-training li,.about-methods li,.about-topic-group li,.about-principle-group li,.contact-link,.contact-form,.hero-stamp,.site-header .nav-links){background-color:#fff0f3!important}
     body.site-page :where(h1,h2,h3,p,blockquote,a,span,li,small,strong,em,cite,label,button,.quote-mark,.eyebrow,.service-index,.service-top,.article-meta,.faq-number,.contact-link-icon,.education-card>span,.process-step-number){color:#352f32!important}
     body.site-page .marquee{background-color:#fbe8ed!important}
     body.site-page .marquee{border-block:1px solid #f3dce2}
@@ -426,6 +438,8 @@
     body.site-page .about-summary-top{background:var(--violet);color:#fff9fa}
     body.site-page .about-summary-name span,body.site-page .about-summary-name small{color:#f8e7eb}
     body.site-page .education-card{border-color:#76546b1c;background:#fff6f7}
+    body.site-page .about-training{border-color:#76546b1c}
+    body.site-page .about-training li{border-color:#76546b1c;background:#fff6f7}
     body.site-page .about-methods,body.site-page .about-topic-group,body.site-page .about-principle-group{border-color:#76546b1c}
     body.site-page .about-methods li,body.site-page .about-topic-group li,body.site-page .about-principle-group li{border-color:#76546b26;background:#fff1f4;color:var(--violet)}
     body.site-page .about-cta .text-link,body.site-page .faq-contact-note a{border-color:var(--violet);color:var(--violet)}
@@ -433,6 +447,7 @@
     body.site-page .faq-toggle{border-color:#76546b66}
     body.site-page .faq-toggle:before,body.site-page .faq-toggle:after{background:var(--violet)}
     body.site-page .faq-item summary:focus-visible{outline-color:var(--violet)}
+    body.site-page .about-training summary:focus-visible{outline-color:var(--violet)}
     body.site-page .contact-link:hover,body.site-page .contact-link-icon{border-color:#76546b40}
     body.site-page .whatsapp-float{position:fixed;z-index:20;right:24px;bottom:24px;display:inline-flex;align-items:center;gap:10px;padding:13px 19px;border-radius:999px;background:#25d366;color:#fff!important;box-shadow:0 6px 22px #1a33254a;font-size:12px;font-weight:600;letter-spacing:.02em;transition:transform .2s,box-shadow .2s}
     body.site-page .whatsapp-float:hover{transform:translateY(-3px);box-shadow:0 9px 26px #1a33255c}

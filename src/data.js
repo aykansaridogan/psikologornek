@@ -11,6 +11,14 @@ export const initialData = {
     { id: "p2", title: "Kaygı ile kalabilmek", category: "DUYGULAR", date: "28 NİSAN 2025", excerpt: "Kaygıyı susturmaya çalışmak yerine onu duymaya başladığımızda, bize anlatmak istediği şeyleri keşfedebiliriz." },
     { id: "p3", title: "Sınırlar, yakınlık ve kendimiz", category: "İLİŞKİLER", date: "04 NİSAN 2025", excerpt: "Sınır koymak uzaklaşmak değil; ilişkide kendimize de bir yer açabilmektir." },
   ],
+  trainings: [
+    { id: "t1", title: "EMDR Eğitimi", provider: "Türk Psikologlar Derneği" },
+    { id: "t2", title: "Bilişsel Davranışçı Terapi Eğitimi", provider: "Prof. Dr. Itır Tarı Cömert" },
+    { id: "t3", title: "Nörobilim Temelli Pozitif Psikoterapi Eğitimi", provider: "Üsküdar Üniversitesi" },
+    { id: "t4", title: "Sanat Terapisi Eğitimi", provider: "Doç. Dr. Volkan Demir" },
+    { id: "t5", title: "Aile Danışmanlığı Eğitimi", provider: "Üsküdar Üniversitesi" },
+    { id: "t6", title: "Kısa Süreli Çözüm Odaklı Terapi Programı", provider: "Dr. Nevin Dölek" },
+  ],
   appointments: [],
   settings: {
     email: "info@psikologbusecoskun.com",

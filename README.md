@@ -7,6 +7,7 @@ Yönetim paneli `/admin` adresinde bulunur. İçerik ve site ayarları Vercel Bl
 
 - `admin/services.json`
 - `admin/posts.json`
+- `admin/trainings.json`
 - `admin/settings.json`
 - Her randevu için `admin/appointments/<id>.json`
 

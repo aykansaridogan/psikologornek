@@ -14,6 +14,14 @@ const initialData = {
     { id: "p2", title: "Kaygı ile kalabilmek", category: "DUYGULAR", date: "28 NİSAN 2025", excerpt: "Kaygıyı susturmaya çalışmak yerine onu duymaya başladığımızda, bize anlatmak istediği şeyleri keşfedebiliriz." },
     { id: "p3", title: "Sınırlar, yakınlık ve kendimiz", category: "İLİŞKİLER", date: "04 NİSAN 2025", excerpt: "Sınır koymak uzaklaşmak değil; ilişkide kendimize de bir yer açabilmektir." },
   ],
+  trainings: [
+    { id: "t1", title: "EMDR Eğitimi", provider: "Türk Psikologlar Derneği" },
+    { id: "t2", title: "Bilişsel Davranışçı Terapi Eğitimi", provider: "Prof. Dr. Itır Tarı Cömert" },
+    { id: "t3", title: "Nörobilim Temelli Pozitif Psikoterapi Eğitimi", provider: "Üsküdar Üniversitesi" },
+    { id: "t4", title: "Sanat Terapisi Eğitimi", provider: "Doç. Dr. Volkan Demir" },
+    { id: "t5", title: "Aile Danışmanlığı Eğitimi", provider: "Üsküdar Üniversitesi" },
+    { id: "t6", title: "Kısa Süreli Çözüm Odaklı Terapi Programı", provider: "Dr. Nevin Dölek" },
+  ],
   appointments: [],
   settings: {
     email: "info@psikologbusecoskun.com",
@@ -288,7 +296,7 @@ function FocusAreas() {
   );
 }
 
-function About({ imageUrl }) {
+function About({ imageUrl, trainings = [] }) {
   const areas = [
     "Travmatik yaşantılar ve travma sonrası stres",
     "Anksiyete ve kaygı bozuklukları",
@@ -336,6 +344,10 @@ function About({ imageUrl }) {
                 <div className="education-card"><span>01</span><div><strong>Üsküdar Üniversitesi</strong><small>Psikoloji Bölümü · Lisans</small></div></div>
                 <div className="education-card"><span>02</span><div><strong>Üsküdar Üniversitesi</strong><small>Klinik Psikoloji · Yüksek lisans</small></div></div>
               </div>
+              {trainings.length > 0 && <details className="about-training">
+                <summary><span>Mesleki eğitimler</span><small>{trainings.length} program</small><span className="about-training-icon" aria-hidden="true">+</span></summary>
+                <ul>{trainings.map(({ id, title, provider }) => <li key={id}><strong>{title}</strong><small>{provider}</small></li>)}</ul>
+              </details>}
               <div className="about-methods">
                 <Eyebrow>Çalışma yaklaşımları</Eyebrow>
                 <ul>{["BDT", "EMDR", "Sanat temelli çalışmalar"].map(approach => <li key={approach}>{approach}</li>)}</ul>
@@ -656,7 +668,7 @@ function Site({ data, notify, pathname }) {
               <Hero imageUrl={data.settings.heroImage || "/buse-coskun.jpeg"} /><Marquee />
               <FocusAreas />
               <section className="quote-band"><div className="wrap quote-inner reveal"><div className="quote-mark">“</div><blockquote>Her şey, kendine<br />kulak vermekle başlar.</blockquote><cite>Kendinle kurduğun ilişki, her şeyin başlangıcı.</cite></div></section>
-              <About imageUrl={data.settings.aboutImage || "/buse-coskun.jpeg"} /><ArticlesSection /><CounselingProcess /><FrequentlyAskedQuestions /><Booking settings={data.settings} onSubmit={submitAppointment} isSubmitting={isSubmitting} />
+              <About imageUrl={data.settings.aboutImage || "/buse-coskun.jpeg"} trainings={data.trainings} /><ArticlesSection /><CounselingProcess /><FrequentlyAskedQuestions /><Booking settings={data.settings} onSubmit={submitAppointment} isSubmitting={isSubmitting} />
             </main>}
       <Footer settings={data.settings} isSubpage={isSubpage} />
       <WhatsAppButton phone={data.settings.phone} />
@@ -705,13 +717,16 @@ function AppointmentsTable({ appointments, onStatus, onDelete }) {
 
 function ContentTable({ items, type, onEdit, onDelete }) {
   if (!items.length) return <div className="empty">Henüz içerik eklenmemiş.</div>;
-  return <div className="table-wrap"><table><thead><tr><th>Başlık</th><th>{type === "service" ? "Süre / fiyat" : "Kategori"}</th><th>Açıklama</th><th>İşlem</th></tr></thead><tbody>
-    {items.map(item => <tr key={item.id}><td><strong>{item.title}</strong></td><td>{type === "service" ? item.price : item.category}</td><td>{item.description || item.excerpt}</td><td><div className="row-actions"><button onClick={() => onEdit(item)}>Düzenle</button><button onClick={() => onDelete(item.id)}>Sil</button></div></td></tr>)}
+  const training = type === "training";
+  return <div className="table-wrap"><table><thead><tr><th>Başlık</th><th>{type === "service" ? "Süre / fiyat" : training ? "Eğitmen / kurum" : "Kategori"}</th><th>{training ? "Program" : "Açıklama"}</th><th>İşlem</th></tr></thead><tbody>
+    {items.map(item => <tr key={item.id}><td><strong>{item.title}</strong></td><td>{type === "service" ? item.price : training ? item.provider : item.category}</td><td>{training ? "Mesleki eğitim" : item.description || item.excerpt}</td><td><div className="row-actions"><button onClick={() => onEdit(item)}>Düzenle</button><button onClick={() => onDelete(item.id)}>Sil</button></div></td></tr>)}
   </tbody></table></div>;
 }
 
 function ContentEditor({ type, item, onSave, onClose }) {
   const service = type === "service";
+  const training = type === "training";
+  const contentType = service ? "çalışma alanı" : training ? "eğitim" : "journal yazısı";
   function submit(event) {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget));
@@ -719,13 +734,16 @@ function ContentEditor({ type, item, onSave, onClose }) {
   }
   return (
     <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className="modal"><h2>{item ? "Düzenle: " : "Yeni "}{service ? "çalışma alanı" : "journal yazısı"}</h2>
+      <section className="modal"><h2>{item ? "Düzenle: " : "Yeni "}{contentType}</h2>
         <form className="admin-form" onSubmit={submit}>
           {service ? <>
             <div className="field"><label>Başlık</label><input name="title" required defaultValue={item?.title || ""} /></div>
             <div className="field"><label>Süre / fiyat</label><input name="price" required defaultValue={item?.price || ""} placeholder="50 dakika" /></div>
             <div className="field full"><label>Açıklama</label><textarea name="description" required defaultValue={item?.description || ""} /></div>
             <div className="field"><label>İkon (tek karakter)</label><input name="icon" defaultValue={item?.icon || "○"} /></div>
+          </> : training ? <>
+            <div className="field full"><label>Program adı</label><input name="title" required defaultValue={item?.title || ""} /></div>
+            <div className="field full"><label>Eğitmen / kurum</label><input name="provider" required defaultValue={item?.provider || ""} /></div>
           </> : <>
             <div className="field full"><label>Başlık</label><input name="title" required defaultValue={item?.title || ""} /></div>
             <div className="field"><label>Kategori</label><input name="category" required defaultValue={item?.category || ""} placeholder="İYİ OLMA HALİ" /></div>
@@ -809,7 +827,7 @@ function Dashboard({ data, setData, onLogout, notify }) {
   const [tab, setTab] = useState("overview");
   const [editor, setEditor] = useState(null);
   const [uploadingImage, setUploadingImage] = useState("");
-  const tabs = [["overview", "⌂", "Genel Bakış"], ["appointments", "▤", "Randevu Talepleri"], ["services", "✳", "Çalışma Alanları"], ["posts", "▧", "Journal Yazıları"], ["photos", "▧", "Fotoğraflar"], ["settings", "⚙", "Site Ayarları"]];
+  const tabs = [["overview", "⌂", "Genel Bakış"], ["appointments", "▤", "Randevu Talepleri"], ["services", "✳", "Çalışma Alanları"], ["trainings", "◇", "Mesleki Eğitimler"], ["posts", "▧", "Journal Yazıları"], ["photos", "▧", "Fotoğraflar"], ["settings", "⚙", "Site Ayarları"]];
   const pending = data.appointments.filter(item => item.status === "Beklemede").length;
   async function saveData(key, updater, message) {
     try {
@@ -825,7 +843,7 @@ function Dashboard({ data, setData, onLogout, notify }) {
     }
   }
   async function saveContent(item) {
-    const key = editor.type === "service" ? "services" : "posts";
+    const key = editor.type === "service" ? "services" : editor.type === "training" ? "trainings" : "posts";
     try {
       await setData(key, items => editor.item ? items.map(existing => existing.id === item.id ? item : existing) : [...items, item]);
       setEditor(null);
@@ -867,11 +885,12 @@ function Dashboard({ data, setData, onLogout, notify }) {
   }
   let content;
   if (tab === "overview") content = <>
-    <div className="stat-grid"><div className="stat-card"><span>Toplam randevu</span><strong>{data.appointments.length}</strong></div><div className="stat-card"><span>Yeni talepler</span><strong>{pending}</strong></div><div className="stat-card"><span>Yayındaki içerik</span><strong>{data.services.length + data.posts.length}</strong></div></div>
+    <div className="stat-grid"><div className="stat-card"><span>Toplam randevu</span><strong>{data.appointments.length}</strong></div><div className="stat-card"><span>Yeni talepler</span><strong>{pending}</strong></div><div className="stat-card"><span>Yayındaki içerik</span><strong>{data.services.length + data.posts.length + data.trainings.length}</strong></div></div>
     <section className="admin-content"><div className="content-head"><h2>Son randevu talepleri</h2><button className="admin-btn ghost" onClick={() => setTab("appointments")}>Tümünü gör <ArrowIcon className="inline-arrow-icon" /></button></div><AppointmentsTable appointments={data.appointments.slice(0, 5)} onStatus={updateStatus} onDelete={itemId => remove("appointments", itemId)} /></section>
   </>;
   if (tab === "appointments") content = <section className="admin-content"><div className="content-head"><h2>Randevu talepleri <span style={{ color: "#88948a", font: "13px var(--sans)" }}>({data.appointments.length})</span></h2></div><AppointmentsTable appointments={data.appointments} onStatus={updateStatus} onDelete={itemId => remove("appointments", itemId)} /></section>;
   if (tab === "services") content = <section className="admin-content"><div className="content-head"><h2>Çalışma alanları</h2><button className="admin-btn" onClick={() => setEditor({ type: "service", item: null })}>+ Yeni alan</button></div><ContentTable items={data.services} type="service" onEdit={item => setEditor({ type: "service", item })} onDelete={itemId => remove("services", itemId)} /></section>;
+  if (tab === "trainings") content = <section className="admin-content"><div className="content-head"><h2>Mesleki eğitimler</h2><button className="admin-btn" onClick={() => setEditor({ type: "training", item: null })}>+ Yeni eğitim</button></div><ContentTable items={data.trainings} type="training" onEdit={item => setEditor({ type: "training", item })} onDelete={itemId => remove("trainings", itemId)} /></section>;
   if (tab === "posts") content = <section className="admin-content"><div className="content-head"><h2>Journal yazıları</h2><button className="admin-btn" onClick={() => setEditor({ type: "post", item: null })}>+ Yeni yazı</button></div><ContentTable items={data.posts} type="post" onEdit={item => setEditor({ type: "post", item })} onDelete={itemId => remove("posts", itemId)} /></section>;
   if (tab === "settings") content = <section className="admin-content settings-form"><div className="content-head"><h2>İletişim &amp; site bilgileri</h2></div><form className="admin-form" onSubmit={saveSettings}>
     <div className="field"><label htmlFor="set-email">E-posta</label><input id="set-email" name="email" type="email" required defaultValue={data.settings.email} /></div>

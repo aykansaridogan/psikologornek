@@ -2,13 +2,15 @@ import { authenticate, requireSameOrigin } from "../_lib/admin-auth.js";
 import { readAppointments, readSection, writeSection } from "../_lib/blob-data.js";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const allowedSections = new Set(["services", "posts", "settings"]);
+const allowedSections = new Set(["services", "posts", "trainings", "settings"]);
 
 function validContentItems(section, value) {
   if (!Array.isArray(value) || value.length > 100) return false;
   const fields = section === "services"
     ? { title: 200, description: 3000, price: 200, icon: 16 }
-    : { title: 200, category: 100, date: 100, excerpt: 3000 };
+    : section === "trainings"
+      ? { title: 200, provider: 200 }
+      : { title: 200, category: 100, date: 100, excerpt: 3000 };
   return value.every(item => item && typeof item === "object"
     && typeof item.id === "string" && /^[a-zA-Z0-9_-]{1,80}$/.test(item.id)
     && Object.entries(fields).every(([field, maxLength]) => (
@@ -39,13 +41,14 @@ export default async function handler(request, response) {
 
   try {
     if (request.method === "GET") {
-      const [services, posts, settings, appointments] = await Promise.all([
+      const [services, posts, trainings, settings, appointments] = await Promise.all([
         readSection("services"),
         readSection("posts"),
+        readSection("trainings"),
         readSection("settings"),
         readAppointments(),
       ]);
-      return response.status(200).json({ services, posts, settings, appointments });
+      return response.status(200).json({ services, posts, trainings, settings, appointments });
     }
 
     const { section, value } = request.body || {};
